@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.server.config.js",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -13,6 +13,7 @@
     "@ant-design/icons": "^5.6.1",
     "antd": "^5.29.3",
     "dayjs": "^1.11.23",
+    "keycloak-js": "^26.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4"

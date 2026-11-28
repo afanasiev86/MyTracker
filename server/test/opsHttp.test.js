@@ -1,4 +1,5 @@
-import { describe, it, expect, jest, beforeAll, beforeEach } from '@jest/globals';
+import { describe, it, expect, jest, beforeAll, beforeEach, afterAll } from '@jest/globals';
+import { accessToken, serveTestKeys } from './helpers/serverConsoleTokens.js';
 
 // Раздел «Сервер» через HTTP без системы: настоящие маршруты и сервисы, подменены только запуск команд и платформа.
 process.env.JWT_SECRET = 'test-secret';
@@ -28,12 +29,14 @@ const { stoppedOnPurpose } = await import('../src/services/ops/control.js');
 const ok = (stdout = '') => ({ ok: true, stdout, stderr: '', error: '' });
 const fail = (stderr) => ({ ok: false, stdout: '', stderr, error: 'Command failed' });
 
-let owner;
-let client;
+let trackerOwner;
+let admin;
 beforeAll(async () => {
-  owner = await issueToken('owner');
-  client = await issueToken('client:1', '1h', { role: 'client', clientId: '1' });
+  jest.spyOn(globalThis, 'fetch').mockImplementation(serveTestKeys);
+  trackerOwner = await issueToken('owner');
+  admin = accessToken();
 });
+afterAll(() => jest.restoreAllMocks());
 
 beforeEach(() => {
   run.mockReset();
@@ -41,18 +44,51 @@ beforeEach(() => {
   stoppedOnPurpose.clear();
 });
 
-const api = (method, path, auth = owner) => request(createApp())[method](`/api/ops${path}`).set('Authorization', `Bearer ${auth}`);
+const api = (method, path, auth = admin) => request(createApp())[method](`/server/api/ops${path}`).set('Authorization', `Bearer ${auth}`);
 
-describe('/api/ops: доступ', () => {
-  it('закрыт без токена и для заказчика', async () => {
-    expect((await request(createApp()).get('/api/ops')).status).toBe(401);
-    expect((await api('get', '', client)).status).toBe(403);
-    expect((await api('post', '/services/nginx/restart', client)).status).toBe(403);
-    expect((await api('post', '/deploy', client)).status).toBe(403);
+describe('Доступ к операциям приложения «Сервер»', () => {
+  it('закрыл прежний API для владельца MyTracker', async () => {
+    const app = request(createApp());
+    expect((await app.get('/api/ops').set('Authorization', `Bearer ${trackerOwner}`)).status).toBe(404);
+    expect((await app.post('/api/ops/deploy').set('Authorization', `Bearer ${trackerOwner}`)).status).toBe(404);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('требует вход через Keycloak даже у владельца MyTracker', async () => {
+    expect((await request(createApp()).get('/server/api/ops')).status).toBe(401);
+    expect((await api('post', '/deploy', trackerOwner)).status).toBe(401);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { iss: 'https://other.invalid/realms/test' }, { aud: 'mytracker' }, { azp: 'mytracker' },
+    { typ: 'ID' }, { exp: 1 }, { exp: undefined }, { nbf: 4102444800 },
+  ])('отклоняет неподходящие claims %j', async (claims) => {
+    expect((await api('post', '/deploy', accessToken(claims))).status).toBe(401);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('отклоняет токен с изменённой подписью', async () => {
+    const [header, claims, signature] = admin.split('.');
+    const altered = (signature.startsWith('A') ? 'B' : 'A') + signature.slice(1);
+    expect((await api('post', '/deploy', `${header}.${claims}.${altered}`)).status).toBe(401);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('проверяет именно клиентскую роль для всех маршрутов', async () => {
+    const other = accessToken({
+      realm_access: { roles: ['administrator'] },
+      resource_access: { mytracker: { roles: ['administrator'] } },
+    });
+    expect((await api('get', '', other)).status).toBe(403);
+    expect((await api('get', '/services/nginx/logs', other)).status).toBe(403);
+    expect((await api('post', '/services/nginx/restart', other)).status).toBe(403);
+    expect((await api('post', '/deploy', other)).status).toBe(403);
+    expect(run).not.toHaveBeenCalled();
   });
 });
 
-describe('/api/ops: состояние', () => {
+describe('/server/api/ops: состояние', () => {
   it('отдаёт метрики и состояние сервисов из каталога', async () => {
     const res = await api('get', '');
     expect(res.status).toBe(200);
@@ -63,7 +99,7 @@ describe('/api/ops: состояние', () => {
   });
 });
 
-describe('/api/ops: действия над сервисами', () => {
+describe('/server/api/ops: действия над сервисами', () => {
   it('запускает только команду из каталога, без оболочки и с точными аргументами', async () => {
     const res = await api('post', '/services/nginx/restart');
     expect(res.status).toBe(200);
@@ -118,7 +154,7 @@ describe('/api/ops: действия над сервисами', () => {
   });
 });
 
-describe('/api/ops: журналы', () => {
+describe('/server/api/ops: журналы', () => {
   it('читает ограниченное число строк журнала сервиса', async () => {
     run.mockResolvedValue(ok('строка 1\nстрока 2\n'));
     const res = await api('get', '/services/nginx/logs?lines=99999');
@@ -139,7 +175,22 @@ describe('/api/ops: журналы', () => {
   });
 });
 
-describe('/api/ops: обновление', () => {
+describe('/server/api/ops: обновление', () => {
+  it('на управляемом релизе сообщает версию и запрещает локальное обновление', async () => {
+    const old = process.env.CODEX_RELEASE_SHA;
+    process.env.CODEX_RELEASE_SHA = 'a'.repeat(40);
+    try {
+      const status = await api('get', '');
+      expect(status.body.deploy).toMatchObject({ managed: true, commit: 'aaaaaaa' });
+      run.mockClear();
+      expect((await api('post', '/deploy')).status).toBe(503);
+      expect(run).not.toHaveBeenCalled();
+    } finally {
+      if (old === undefined) delete process.env.CODEX_RELEASE_SHA;
+      else process.env.CODEX_RELEASE_SHA = old;
+    }
+  });
+
   it('запускает deploy/update.sh вне процесса API через systemd-run', async () => {
     const res = await api('post', '/deploy');
     expect(res.status).toBe(202);
