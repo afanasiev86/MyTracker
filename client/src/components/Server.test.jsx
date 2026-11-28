@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Server from './Server.jsx';
-import { fetchOps, controlService, fetchServiceLogs, startDeploy } from '../api.js';
+import { fetchOps, controlService, fetchServiceLogs, startDeploy } from '../api/ops.js';
 
-vi.mock('../api.js', () => ({
+vi.mock('../api/ops.js', () => ({
   fetchOps: vi.fn(),
   controlService: vi.fn(),
   fetchServiceLogs: vi.fn(),
@@ -115,6 +115,15 @@ describe('Раздел «Сервер»', () => {
 
     expect(await screen.findByText(/доступны только на Linux-сервере/)).toBeTruthy();
     expect(screen.queryByText('Сервисы')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Обновить MyTracker' })).toBeNull();
+  });
+
+  it('в релизной установке предлагает открыть Деплои Codex Web', async () => {
+    fetchOps.mockResolvedValue({ ...STATE, deploy: { ...STATE.deploy, managed: true } });
+    render(<Server />);
+
+    const link = await screen.findByRole('link', { name: 'Открыть Codex Web' });
+    expect(link.getAttribute('href')).toBe('/codex/');
     expect(screen.queryByRole('button', { name: 'Обновить MyTracker' })).toBeNull();
   });
 });

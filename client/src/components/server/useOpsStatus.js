@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { fetchOps } from '../../api.js';
+import { fetchOps } from '../../api/ops.js';
 import { useResource } from '../../lib/useResource.js';
 
 const REFRESH_MS = 15000;

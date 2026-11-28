@@ -36,6 +36,7 @@ export async function deployInfo() {
   const git = release ? null : await run('git', ['-C', appDir, 'rev-parse', '--short', 'HEAD']);
   const last = await readJson('deploy-result.json');
   return {
+    managed: Boolean(release),
     commit: release?.slice(0, 7) || (git?.ok ? git.stdout.trim() : null),
     running: await isRunning(),
     last: last && { ok: last.ok, message: last.message, from: last.from, to: last.to, finishedAt: last.finishedAt },

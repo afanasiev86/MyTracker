@@ -10,6 +10,7 @@ import projectRoutes from './routes/projects.js';
 import githubRoutes from './routes/github.js';
 import claudeRoutes from './routes/claude.js';
 import { requireAuth } from './middleware/auth.js';
+import { requireServerAdministrator } from './middleware/serverConsoleAuth.js';
 import { requireOwner, requireClient } from './middleware/roles.js';
 import portalRoutes from './routes/portal.js';
 import accessRoutes from './routes/access.js';
@@ -38,6 +39,7 @@ export function createApp() {
   app.use('/api/auth', loginLimiter, authRoutes);
   // Вход на UAT-стенды: nginx стенда обращается сюда без токена, доступ проверяется самим маршрутом
   app.use('/api/uat-gate', uatGateRoutes);
+  app.use('/server/api/ops', requireServerAdministrator, opsRoutes);
   // Владельческий API: заказчик сюда не попадает
   app.use('/api/tasks', requireAuth, requireOwner, taskRoutes);
   app.use('/api/projects', requireAuth, requireOwner, projectRoutes);
@@ -46,7 +48,6 @@ export function createApp() {
   app.use('/api/claude', requireAuth, requireOwner, claudeRoutes);
   app.use('/api/stats', requireAuth, requireOwner, statsRoutes);
   app.use('/api/telegram', requireAuth, requireOwner, telegramRoutes);
-  app.use('/api/ops', requireAuth, requireOwner, opsRoutes);
   app.use('/api/access', requireAuth, requireOwner, accessRoutes);
   // Портал заказчика: только свои данные
   app.use('/api/portal', requireAuth, requireClient, portalRoutes);

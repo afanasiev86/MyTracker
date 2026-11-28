@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Flex, List, Popconfirm, Tag, Typography } from 'antd';
-import { controlService } from '../../api.js';
+import { controlService } from '../../api/ops.js';
 import LogsModal from './LogsModal.jsx';
 
 const STATUS = {

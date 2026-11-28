@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Flex, Modal, Select } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
-import { fetchServiceLogs } from '../../api.js';
+import { fetchServiceLogs } from '../../api/ops.js';
 
 const LINE_OPTIONS = [50, 100, 200].map((n) => ({ value: n, label: `${n} строк` }));
 
