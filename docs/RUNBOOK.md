@@ -81,7 +81,15 @@ Mini App открывается только по HTTPS-адресу, IP и http
 
 ## 3c. Управление сервером из Telegram и интерфейса (≈2 минуты)
 
-Раздел «Сервер» и команды `/server`, `/logs`, `/service`, `/deploy`, `/unban` работают после разовой настройки прав:
+В каталоге `https://afanasev.tech/services` карточка «Сервер» открывает отдельное приложение `https://afanasev.tech/server/`. Его интерфейс и API поставляются вместе с релизом MyTracker. На HTTPS-виртуальном хосте `afanasev.tech` подключите `deploy/server-console.nginx.conf`, проверьте конфигурацию командой `nginx -t` и примените её. Маршрут читает ресурсы из `mytracker/current/client/dist/server/`.
+
+В службе systemd `mytracker-api` задайте `OPS_APP_DIR=/srv/mytracker`. Это путь к действующему проекту Docker Compose, через который приложение управляет MongoDB.
+
+В realm `afanasev-tech` зарегистрируйте публичный OIDC-клиент `server-console` с Authorization Code и PKCE S256. Укажите точный redirect и post-logout URI `https://afanasev.tech/server/`, origin `https://afanasev.tech` и issuer `https://afanasev.tech/realms/afanasev-tech`. Отключите implicit flow, direct grants, service accounts и full scope. Добавьте клиентскую роль `administrator` («Администратор»), включите её в scope клиента и настройте audience mapper для выпуска access token с `aud=server-console`. Назначайте роль отдельным операторам. При первом входе владелец задаёт свой пароль и подключает Authenticator.
+
+API `/server/api/ops` проверяет подпись Keycloak, срок, issuer, audience, тип токена, авторизованный клиент и клиентскую роль. Администратор может смотреть метрики и журналы, а также выполнять разрешённые действия над службами. Список действий для каждой службы определяет сервер. Сеанс MyTracker больше не даёт доступа к HTTP API управления.
+
+Для доступа процесса к системным журналам и разрешённым действиям используется та же разовая настройка, что и для команд Telegram `/server`, `/logs`, `/service`, `/deploy`, `/unban`.
 
 ```bash
 sudo bash /srv/mytracker/deploy/ops-setup.sh
@@ -89,7 +97,7 @@ sudo bash /srv/mytracker/deploy/ops-setup.sh
 
 Скрипт добавляет `claude-worker` в группу `systemd-journal` (чтение журналов) и разрешает ему `sudo` без пароля только на перезапуск `mytracker-api`, `restart/start/stop nginx`, запуск `deploy/update.sh` и скрипт `/usr/local/sbin/f2b-reset` (ставится из `deploy/f2b-reset.sh`, снимает все блокировки fail2ban, команда бота `/unban`; нужен установленный fail2ban). Файл правил: `/etc/sudoers.d/mytracker-ops`. Затем перезапускает API.
 
-- [ ] Вкладка «Сервер»: видны ресурсы и состояние сервисов
+- [ ] Без входа `/server/api/ops` отвечает 401. С токеном клиента без роли отвечает 403. С ролью «Администратор» открываются ресурсы и состояние служб. Прежний `/api/ops` на API MyTracker отвечает 404.
 - [ ] Боту `/server`: пришла сводка
 - [ ] «Журнал» у `nginx` показывает строки (если пусто или ошибка прав, перезапустите API ещё раз: группа применяется при старте)
 
