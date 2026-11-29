@@ -10,9 +10,8 @@ export async function patchTask(id, patch) {
   const task = await findTask(id);
   if (!task) throw domainError('not_found', 'Задача не найдена');
 
-  if (patch.project && patch.project !== task.project) {
-    await assertProjectExists(patch.project);
-  }
+  const projectId = patch.project && (patch.project !== task.project || !task.projectId)
+    ? await assertProjectExists(patch.project) : task.projectId;
 
   if (patch.status && patch.status !== task.status) {
     if (patch.status === 'in_progress') {
@@ -24,7 +23,7 @@ export async function patchTask(id, patch) {
   }
 
   // Приёмка из интерфейса идёт тем же путём, что и из Telegram: результат из UAT переносится в основную ветку
-  const changes = { ...patch };
+  const changes = { ...patch, projectId };
   if (patch.status === 'done' && task.status === 'review') {
     const accepted = await acceptTask(task);
     if (accepted.error) throw domainError('conflict', accepted.error);

@@ -14,7 +14,7 @@ export default function ProjectRoute() {
         key="new"
         project={null}
         onSaved={() => saved('Проект создан')}
-        onCancel={() => navigate('/projects')}
+        onCancel={() => navigate('..')}
         onDelete={null}
       />
     );
@@ -29,7 +29,7 @@ export default function ProjectRoute() {
       key={project._id}
       project={project}
       onSaved={() => saved('Изменения сохранены')}
-      onCancel={() => navigate('/projects')}
+      onCancel={() => navigate('..')}
       onDelete={() => remove(project)}
     />
   );

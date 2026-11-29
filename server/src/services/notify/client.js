@@ -21,7 +21,8 @@ export function shouldNotifyClient(from, to) {
 // Сообщение уходит только заказчику с подтверждённым доступом и известным Telegram.
 export async function notifyClientOfStatusChange(task, from) {
   if (!telegramEnabled() || !shouldNotifyClient(from, task.status)) return;
-  const project = await Project.findOne({ slug: task.project }).select('name client').lean();
+  const project = await Project.findOne(task.projectId ? { _id: task.projectId } : { slug: task.project })
+    .select('name client').lean();
   if (!project?.client) return;
   const client = await Client.findById(project.client).select('telegramId portalApproved').lean();
   if (!client?.portalApproved || !client.telegramId) return;

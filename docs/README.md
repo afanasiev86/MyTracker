@@ -40,7 +40,7 @@
 | Здоровье сервисов и запусков | architecture/run-pipeline.md (`docs/architecture/run-pipeline.md:L5#Этапы запуска`), раздел «Здоровье» | getChecks (`server/src/services/health/getChecks.js:L11-28#getChecks`), getDetails (`server/src/services/health/details.js:L9-36#getDetails`), блок в интерфейсе `client/src/components/Health.jsx:L10-36#Health` |
 | Бэкапы и восстановление | `docs/RUNBOOK.md:L186#Восстановление после потери данных` | проверка архива: `deploy/restore-mongo.sh:L46@restore_into()`; копия вложений: `deploy/backup-uploads.sh:L21@tar -czf` |
 | Экран задачи в интерфейсе | `client/src/components/TaskDetail.jsx:L34-166#TaskDetail`; доска: раздел «Доска» в `docs/features/tasks-and-runs.md` | главная кнопка Telegram: `client/src/lib/telegram/mainButton.js:L5-19#setMainButton` |
-| Адреса страниц и форм (роутинг) | раздел «Адреса интерфейса» ниже | маршруты владельца `client/src/app/OwnerView.jsx:L18-52#OwnerView`, вход и роли `client/src/App.jsx:L12-95#App`, вкладки `client/src/app/SectionTabs.jsx:L6-19#SectionTabs` |
+| Адреса страниц и форм (роутинг) | раздел «Адреса интерфейса» ниже | маршруты владельца `client/src/app/OwnerView.jsx:L29-69#OwnerView`, вход и роли `client/src/App.jsx:L12-95#App`, вкладки `client/src/app/SectionTabs.jsx:L6-19#SectionTabs` |
 
 ## Адреса интерфейса
 Приложение «Сервер» открывается из каталога на `https://afanasev.tech/server/`. Его клиент Keycloak — `server-console`. Устройство входа, права и проверка выпуска описаны в разделе 3c файла `docs/RUNBOOK.md`.
@@ -52,8 +52,8 @@
 | `/tasks` | доска задач (владелец) |
 | `/tasks/new` | форма новой задачи |
 | `/tasks/:id` | карточка задачи |
-| `/projects`, `/projects/new`, `/projects/:id` | список, форма создания, форма редактирования проекта |
-| `/clients`, `/clients/new`, `/clients/:id` | то же для клиентов |
+| `/directory/projects`, `/directory/projects/new`, `/directory/projects/:id` | список, форма создания, форма редактирования проекта |
+| `/directory/clients`, `/directory/clients/new`, `/directory/clients/:id` | то же для клиентов |
 | `/settings` | здоровье сервисов и настройка Telegram-бота |
 | `/portal` | портал заказчика (роль client) |
 

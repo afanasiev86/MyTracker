@@ -14,12 +14,14 @@ const router = Router();
 
 router.get('/', listProjects);
 router.get('/:id', getProject);
-router.get('/:id/server', serverInfo);
-router.post('/:id/uat', startStand);
-router.get('/:id/uat/env', standEnv);
 router.post('/', createProject);
 router.patch('/:id', patchProject);
 router.post('/:id/sync-github', syncProject);
 router.delete('/:id', deleteProject);
+
+export const projectRuntimeRoutes = Router();
+projectRuntimeRoutes.get('/:id/server', serverInfo);
+projectRuntimeRoutes.post('/:id/uat', startStand);
+projectRuntimeRoutes.get('/:id/uat/env', standEnv);
 
 export default router;

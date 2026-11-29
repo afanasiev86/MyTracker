@@ -6,7 +6,8 @@ import statsRoutes from './routes/stats.js';
 import clientRoutes from './routes/clients.js';
 import telegramRoutes from './routes/telegram.js';
 import opsRoutes from './routes/ops.js';
-import projectRoutes from './routes/projects.js';
+import projectRoutes, { projectRuntimeRoutes } from './routes/projects.js';
+import { directoryRoutes } from './directory/proxy.js';
 import githubRoutes from './routes/github.js';
 import claudeRoutes from './routes/claude.js';
 import { requireAuth } from './middleware/auth.js';
@@ -42,8 +43,8 @@ export function createApp() {
   app.use('/server/api/ops', requireServerAdministrator, opsRoutes);
   // Владельческий API: заказчик сюда не попадает
   app.use('/api/tasks', requireAuth, requireOwner, taskRoutes);
-  app.use('/api/projects', requireAuth, requireOwner, projectRoutes);
-  app.use('/api/clients', requireAuth, requireOwner, clientRoutes);
+  app.use('/api/projects', requireAuth, requireOwner, projectRuntimeRoutes, directoryRoutes(projectRoutes));
+  app.use('/api/clients', requireAuth, requireOwner, directoryRoutes(clientRoutes));
   app.use('/api/github', requireAuth, requireOwner, githubRoutes);
   app.use('/api/claude', requireAuth, requireOwner, claudeRoutes);
   app.use('/api/stats', requireAuth, requireOwner, statsRoutes);

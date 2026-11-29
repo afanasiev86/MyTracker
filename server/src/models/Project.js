@@ -10,6 +10,7 @@ const projectSchema = new mongoose.Schema({
     lowercase: true,
     match: SLUG_PATTERN,
   },
+  codexWorkspaces: { type: [String], default: undefined },
   name: { type: String, required: true, trim: true },
   client: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', default: null },
   status: { type: String, enum: PROJECT_STATUSES, default: 'active' },
@@ -30,5 +31,7 @@ const projectSchema = new mongoose.Schema({
     default: [],
   },
 }, { timestamps: true });
+
+projectSchema.index({ codexWorkspaces: 1 }, { unique: true, sparse: true });
 
 export default mongoose.model('Project', projectSchema);

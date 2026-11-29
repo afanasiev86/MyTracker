@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useMatch, useNavigate } from 'react-router-dom';
+import { Outlet, useMatch, useResolvedPath, useNavigate } from 'react-router-dom';
 import { Alert, Button, Flex } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { deleteProject } from '../api.js';
@@ -12,10 +12,10 @@ export default function Projects() {
   const { projects, loaded, error, setError, load } = useProjectList();
   const [notice, setNotice] = useState('');
   const navigate = useNavigate();
-  const formOpen = Boolean(useMatch('/projects/:view'));
+  const formOpen = Boolean(useMatch(useResolvedPath('.').pathname + '/:view'));
 
   function saved(message) {
-    navigate('/projects');
+    navigate('.');
     setNotice(message);
     load();
   }
@@ -26,7 +26,7 @@ export default function Projects() {
     setError('');
     try {
       await deleteProject(project._id);
-      navigate('/projects');
+      navigate('.');
       setNotice(`Проект «${project.name}» удалён`);
       load();
     } catch (err) {
@@ -37,7 +37,7 @@ export default function Projects() {
   return (
     <>
       <Flex gap={8} style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setNotice(''); navigate('/projects/new'); }}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setNotice(''); navigate('new'); }}>
           Новый проект
         </Button>
       </Flex>
@@ -61,7 +61,7 @@ export default function Projects() {
           <ProjectCard
             key={p._id}
             project={p}
-            onOpen={(project) => { setNotice(''); navigate(`/projects/${project._id}`); }}
+            onOpen={(project) => { setNotice(''); navigate(`${project._id}`); }}
           />
         ))}
       </Flex>
