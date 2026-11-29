@@ -7,8 +7,8 @@ import { normalize } from './helpers.js';
 export async function createTask(req, res, next) {
   try {
     const data = normalize(createSchema.parse(req.body));
-    await assertProjectExists(data.project);
-    const task = await saveNewTask(data);
+    const projectId = await assertProjectExists(data.project);
+    const task = await saveNewTask({ ...data, projectId });
     res.status(201).json(task);
   } catch (err) {
     next(err);

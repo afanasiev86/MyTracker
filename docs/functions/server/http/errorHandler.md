@@ -23,5 +23,5 @@
 - Маршруты не формируют статусы для ошибок сервисов. Исключение: запуски (`startTask`, `answerTask`, `cancelTask`) возвращают объект `{ error }`, потому что его читает бот.
 
 ## Связи
-- Подключается последним в `server/src/app.js:L30-58#createApp`.
-- Подход: `docs/features/crm-and-auth.md:L16#Ошибки API`.
+- Подключается последним в `server/src/app.js:L31-59#createApp`.
+- Подход: `docs/features/crm-and-auth.md:L18#Ошибки API`.

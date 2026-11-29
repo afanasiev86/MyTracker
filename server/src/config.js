@@ -8,6 +8,9 @@ const optional = z.preprocess((v) => (v === '' ? undefined : v), z.string().opti
 
 const schema = z.object({
   PORT: optional,
+  DIRECTORY_PORT: optional,
+  DIRECTORY_URL: optional,
+  DIRECTORY_TOKEN: optional,
   MONGO_URL: optional,
   JWT_SECRET: optional,
   ADMIN_PASSWORD: optional,
@@ -31,7 +34,7 @@ const schema = z.object({
 // Claude, проверок проекта и git (см. worker/env.js). Новая переменная с токеном, паролем или секретом
 // должна попасть в SECRET_ENV_KEYS: это проверяет тест.
 export const CONFIG_ENV_KEYS = Object.keys(schema.shape);
-export const SECRET_ENV_KEYS = ['MONGO_URL', 'JWT_SECRET', 'ADMIN_PASSWORD', 'TELEGRAM_BOT_TOKEN', 'GITHUB_TOKEN'];
+export const SECRET_ENV_KEYS = ['MONGO_URL', 'JWT_SECRET', 'ADMIN_PASSWORD', 'TELEGRAM_BOT_TOKEN', 'GITHUB_TOKEN', 'DIRECTORY_TOKEN'];
 
 // Разбирает окружение в именованные настройки. Значения по умолчанию задаются здесь же.
 export function readConfig(env = process.env) {
@@ -39,6 +42,7 @@ export function readConfig(env = process.env) {
   const port = Number(raw.PORT) || 3001;
   return {
     port,
+    directory: { port: Number(raw.DIRECTORY_PORT) || 3005, url: raw.DIRECTORY_URL, token: raw.DIRECTORY_TOKEN },
     mongoUrl: raw.MONGO_URL,
     jwtSecret: raw.JWT_SECRET,
     adminPassword: raw.ADMIN_PASSWORD,

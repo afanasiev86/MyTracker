@@ -14,7 +14,7 @@ export default function ClientRoute() {
         key="new"
         client={null}
         onSaved={() => saved('Клиент добавлен')}
-        onCancel={() => navigate('/clients')}
+        onCancel={() => navigate('..')}
         onDelete={null}
       />
     );
@@ -29,7 +29,7 @@ export default function ClientRoute() {
       key={client._id}
       client={client}
       onSaved={() => saved('Изменения сохранены')}
-      onCancel={() => navigate('/clients')}
+      onCancel={() => navigate('..')}
       onDelete={() => remove(client)}
     />
   );

@@ -4,7 +4,7 @@
 
 ## Адрес, сертификат, защита
 1. Сервер настраивается один раз скриптом `deploy/uat-setup.sh` (пошагово: `docs/RUNBOOK.md:L108#3d. UAT-стенды: настройка сервера (≈5 минут, один раз)`). Нужна DNS-запись `A *` на IP сервера.
-2. Домен берётся из `UAT_DOMAIN` (`server/src/config.js:L26@UAT_DOMAIN`), папка стендов из `UAT_DIR` (по умолчанию `/srv/uat`). Без домена стенды выключены.
+2. Домен берётся из `UAT_DOMAIN` (`server/src/config.js:L29@UAT_DOMAIN`), папка стендов из `UAT_DIR` (по умолчанию `/srv/uat`). Без домена стенды выключены.
 3. Адрес стенда: `server/src/services/uat/standHost.js:L9-15#standHost`. Имя проекта должно быть меткой DNS (до 63 символов, латиница, цифры, дефис) и не из списка зарезервированных (`www`, `api`, `tracker` и др.). Тот же шаблон проверяет `deploy/uat-expose.sh`.
 4. Порт стенда выдаётся проекту один раз (поле `Project.uatPort`) и больше не меняется: `server/src/services/uat/ports.js:L8-14#pickPort`, диапазон 4100–4999.
 5. `server/src/services/uat/ensureStand.js:L38-42#ensureStand` выдаёт порт и запускает через sudo `/usr/local/sbin/uat-expose <код> <порт>`. Выдача портов идёт по одному, чтобы два проекта не получили один порт.
@@ -20,7 +20,7 @@ Basic auth nginx для стендов не подходит: приложени
 
 ## Сборка стенда
 Запускается из воркера, когда запуск закончился статусом «На проверке» и проект не пушит сразу в ПРОД: `server/src/worker/runTask.js:L117@requestDeploy(task.project)`.
-1. `server/src/services/uat/requestDeploy.js:L37-42#requestDeploy` ставит проект в очередь. Сборки идут по одной (память сервера общая). Проект, запрошенный повторно, пока ждёт или собирается, собирается ещё раз после текущей. Статус и итог пишутся в `Project.uatStatus` (`building`, `ready`, `failed`), `uatCommit`, `uatBuiltAt`, `uatError`; владельцу уходит сообщение в Telegram. После перезапуска сервера зависшая сборка помечается ошибкой: `server/src/index.js:L19@failInterruptedDeploys`.
+1. `server/src/services/uat/requestDeploy.js:L37-42#requestDeploy` ставит проект в очередь. Сборки идут по одной (память сервера общая). Проект, запрошенный повторно, пока ждёт или собирается, собирается ещё раз после текущей. Статус и итог пишутся в `Project.uatStatus` (`building`, `ready`, `failed`), `uatCommit`, `uatBuiltAt`, `uatError`; владельцу уходит сообщение в Telegram. После перезапуска сервера зависшая сборка помечается ошибкой: `server/src/index.js:L20@failInterruptedDeploys`.
 2. `server/src/services/uat/deployStand.js:L54-96#deployStand` по шагам:
    - ветка UAT забирается в `<UAT_DIR>/<код>/repo` (отдельный клон, не тот, где работает Claude): `server/src/services/uat/syncStandRepo.js:L9-22#syncStandRepo`;
    - в `.env` рядом пишутся `UAT_PORT`, `STAND_HOST`, `STAND_URL` и три пароля `STAND_SECRET_A/B/C` (создаются один раз и не меняются, потому что база уже хранит старые): `server/src/services/uat/standFiles.js:L45-56#writeStandEnv`;

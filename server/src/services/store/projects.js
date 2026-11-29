@@ -74,5 +74,6 @@ export async function deleteProject(id) {
   if (await taskExistsInProject(project.slug)) {
     throw domainError('conflict', 'В проекте есть задачи, удалить нельзя');
   }
-  await project.deleteOne();
+  const result = await Project.deleteOne({ _id: id, 'codexWorkspaces.0': { $exists: false } });
+  if (!result.deletedCount) throw domainError('conflict', 'Проект связан с рабочей папкой Codex Web, удалить нельзя');
 }

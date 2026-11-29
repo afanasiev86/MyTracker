@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useMatch, useNavigate } from 'react-router-dom';
+import { Outlet, useMatch, useResolvedPath, useNavigate } from 'react-router-dom';
 import { Alert, Button, Flex } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { deleteClient, revokeClientPortal } from '../api.js';
@@ -15,10 +15,10 @@ export default function Clients() {
   const { clients, loaded, error, setError, load } = useClients();
   const [notice, setNotice] = useState('');
   const navigate = useNavigate();
-  const formOpen = Boolean(useMatch('/clients/:view'));
+  const formOpen = Boolean(useMatch(useResolvedPath('.').pathname + '/:view'));
 
   function saved(message) {
-    navigate('/clients');
+    navigate('.');
     setNotice(message);
     load();
   }
@@ -42,7 +42,7 @@ export default function Clients() {
     setError('');
     try {
       await deleteClient(client._id);
-      navigate('/clients');
+      navigate('.');
       setNotice(`Клиент «${client.name}» удалён`);
       load();
     } catch (err) {
@@ -54,7 +54,7 @@ export default function Clients() {
   return (
     <>
       <Flex gap={8} style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setNotice(''); navigate('/clients/new'); }}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setNotice(''); navigate('new'); }}>
           Новый клиент
         </Button>
       </Flex>
@@ -76,7 +76,7 @@ export default function Clients() {
           <ClientCard
             key={c._id}
             client={c}
-            onOpen={(client) => { setNotice(''); navigate(`/clients/${client._id}`); }}
+            onOpen={(client) => { setNotice(''); navigate(`${client._id}`); }}
             onClosePortal={closePortal}
           />
         ))}

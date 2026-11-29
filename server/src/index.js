@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
+import { backfillTaskProjectIds } from './directory/backfillTaskProjectIds.js';
 import { onTaskStatusChange } from './models/Task.js';
 import { notifyClientOfStatusChange } from './services/notify/client.js';
 import { registerBotHandlers, restartBot } from './bot/poller/botRunner.js';
@@ -29,6 +30,8 @@ try {
 }
 
 await mongoose.connect(cfg.mongoUrl);
+const orphanedTasks = await backfillTaskProjectIds();
+if (orphanedTasks) console.warn(`Задачи без записи проекта в справочнике: ${orphanedTasks}`);
 await loadTelegramSettings();
 await loadGithubSettings();
 await loadClaudeSettings();

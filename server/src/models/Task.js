@@ -31,6 +31,7 @@ const attachmentSchema = new mongoose.Schema({
 const taskSchema = new mongoose.Schema({
   // slug проекта, см. модель Project
   project: { type: String, required: true, trim: true },
+  projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project' },
   title: { type: String, required: true, trim: true },
   goal: { type: String, default: '' },
   acceptance: { type: [String], default: [] },
