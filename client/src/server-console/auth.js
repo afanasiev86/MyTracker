@@ -13,7 +13,7 @@ function setStatus(next) {
 }
 
 function checkRole() {
-  setStatus(keycloak.hasResourceRole('administrator', clientId) ? 'ready' : 'forbidden');
+  setStatus(keycloak.hasResourceRole('admin', clientId) ? 'ready' : 'forbidden');
 }
 
 export function subscribe(listener) {

@@ -77,8 +77,8 @@ describe('Доступ к операциям приложения «Сервер
 
   it('проверяет именно клиентскую роль для всех маршрутов', async () => {
     const other = accessToken({
-      realm_access: { roles: ['administrator'] },
-      resource_access: { mytracker: { roles: ['administrator'] } },
+      realm_access: { roles: ['admin'] },
+      resource_access: { mytracker: { roles: ['admin'] } },
     });
     expect((await api('get', '', other)).status).toBe(403);
     expect((await api('get', '/services/nginx/logs', other)).status).toBe(403);

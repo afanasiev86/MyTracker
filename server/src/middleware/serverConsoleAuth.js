@@ -34,7 +34,7 @@ export async function requireServerAdministrator(req, res, next) {
     return unauthorized(res);
   }
   const roles = payload.resource_access?.[clientId]?.roles;
-  if (!Array.isArray(roles) || !roles.includes('administrator')) {
+  if (!Array.isArray(roles) || !roles.includes('admin')) {
     return res.status(403).json({ error: 'Для доступа нужна роль «Администратор» приложения «Сервер».' });
   }
   return next();

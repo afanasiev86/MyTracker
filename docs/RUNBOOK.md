@@ -85,7 +85,7 @@ Mini App открывается только по HTTPS-адресу, IP и http
 
 В службе systemd `mytracker-api` задайте `OPS_APP_DIR=/srv/mytracker`. Это путь к действующему проекту Docker Compose, через который приложение управляет MongoDB.
 
-В realm `afanasev-tech` зарегистрируйте публичный OIDC-клиент `server-console` с Authorization Code и PKCE S256. Укажите точный redirect и post-logout URI `https://afanasev.tech/server/`, origin `https://afanasev.tech` и issuer `https://afanasev.tech/realms/afanasev-tech`. Отключите implicit flow, direct grants, service accounts и full scope. Добавьте клиентскую роль `administrator` («Администратор»), включите её в scope клиента и настройте audience mapper для выпуска access token с `aud=server-console`. Назначайте роль отдельным операторам. При первом входе владелец задаёт свой пароль и подключает Authenticator.
+В realm `afanasev-tech` зарегистрируйте публичный OIDC-клиент `server-console` с Authorization Code и PKCE S256. Укажите точный redirect и post-logout URI `https://afanasev.tech/server/`, origin `https://afanasev.tech` и issuer `https://afanasev.tech/realms/afanasev-tech`. Отключите implicit flow, direct grants, service accounts и full scope. Для нового клиента добавьте роль `admin`. При обновлении существующего клиента переименуйте `administrator` в `admin` одновременно с выпуском приложения, чтобы сохранить назначения. Затем включите её в scope клиента и настройте audience mapper для выпуска access token с `aud=server-console`. Назначайте роль отдельным операторам. При первом входе владелец задаёт свой пароль и подключает Authenticator.
 
 API `/server/api/ops` проверяет подпись Keycloak, срок, issuer, audience, тип токена, авторизованный клиент и клиентскую роль. Администратор может смотреть метрики и журналы, а также выполнять разрешённые действия над службами. Список действий для каждой службы определяет сервер. Сеанс MyTracker больше не даёт доступа к HTTP API управления.
 
@@ -219,6 +219,18 @@ Claude запускается от того же пользователя `claud
 - Какой текст был у сообщения о лимите, если он появился
 
 Эти три пункта дают основу для следующей итерации.
+
+## Переключение приложений на Keycloak
+
+Список клиентов и точные адреса возврата печатает `python3 deploy/keycloak_clients.py`. После входа в административный CLI Keycloak применяйте настройки по одному приложению командой `python3 deploy/keycloak_clients.py --apply --client CLIENT --kcadm /opt/keycloak/bin/kcadm.sh`. Назначайте пользователю клиентскую роль `CLIENT/admin` только для разрешённых ему приложений. У Factory OS проверяется также идентификатор владельца. Переименование ранее выданной роли консоли сервера выполняйте одновременно с выпуском её клиента и API.
+
+Каталог, CMS, Factory OS и консоль сервера обрабатывают OIDC в приложении. Для остальных клиентов команда `python3 deploy/keycloak_gateway.py CLIENT /etc/oauth2-proxy/CLIENT` формирует конфигурацию отдельного процесса oauth2-proxy и три include-файла nginx. Запускайте каждый процесс с `--config=/etc/oauth2-proxy/CLIENT/oauth2-proxy.cfg`. Передавайте ему свой `OAUTH2_PROXY_CLIENT_SECRET` и отдельный случайный 32-байтный ключ `OAUTH2_PROXY_COOKIE_SECRET` в формате base64 через закрытый файл окружения службы.
+
+На HTTPS-хосте подключите `routes.conf` внутри `server`, `browser.conf` в location интерфейса и `api.conf` в location защищённых API и WebSocket. У справочника собственный префикс возврата `/directory/oauth2/`. Его интерфейс, `/api/projects` и `/api/clients` требуют роли справочника. У алиасов перенаправляйте браузер на канонический HTTPS-хост; отдельно проверяйте машинные вызовы и вебхуки по их собственным учётным данным. Старые URI входа и настройки `satisfy any` проверьте при переключении каждого виртуального хоста. Доступ к `/realms/` нужен для самого входа.
+
+Шлюз проверяет клиентскую роль на входе. У приложений с собственными аккаунтами отдельно требуется привязка сеанса к пользователю приложения до отключения прежнего входа. В MyTracker учётные данные фонового агента и данные клиентов портала имеют разное назначение. Роль администратора автоматически им не назначается.
+
+Перед переключением проверьте конфигурацию через `nginx -t`. Для каждого хоста проверьте переход браузера в Keycloak, отказ API без сеанса, отказ с ролью другого клиента и доступ с собственной ролью. На Factory OS проверьте также отказ для второго пользователя с ролью Factory. Переводите прежние потребители `/api/v1/auth/verify` на их собственные шлюзы до выпуска новой версии API портфолио.
 
 ## Справочник проектов и клиентов
 

@@ -20,7 +20,7 @@ describe('Вход в приложение Сервер', () => {
     expect(adapter.init).toHaveBeenCalledWith(expect.objectContaining({
       flow: 'standard', pkceMethod: 'S256', redirectUri: new URL('/server/', location.origin).href,
     }));
-    expect(adapter.hasResourceRole).toHaveBeenCalledWith('administrator', 'server-console');
+    expect(adapter.hasResourceRole).toHaveBeenCalledWith('admin', 'server-console');
     expect(auth.getStatus()).toBe('ready');
     expect(await auth.getAccessToken()).toBe('test-token');
     expect(adapter.updateToken).toHaveBeenCalledWith(30);

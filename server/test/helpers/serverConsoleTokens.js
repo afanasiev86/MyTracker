@@ -15,7 +15,7 @@ export function accessToken(overrides = {}) {
   const payload = {
     iss: issuer, sub: 'operator', aud: clientId, azp: clientId,
     exp: Math.floor(Date.now() / 1000) + 300, typ: 'Bearer',
-    resource_access: { [clientId]: { roles: ['administrator'] } },
+    resource_access: { [clientId]: { roles: ['admin'] } },
     ...overrides,
   };
   if (payload.exp === undefined) delete payload.exp;
